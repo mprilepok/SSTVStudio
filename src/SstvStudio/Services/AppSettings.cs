@@ -23,13 +23,45 @@ public partial class AppSettings : ObservableObject
     };
 
     /// <summary>
-    /// Settings, ADIF log and similar files. <c>SSTVSTUDIO_DATA_DIR</c> overrides it, for a portable install or an
-    /// isolated test instance that must not pick up the operator's real settings (auto-start, rig connection).
+    /// Settings, ADIF log and similar files. <c>SSTVSTUDIO_DATA_DIR</c> overrides it, for an isolated test instance
+    /// that must not pick up the operator's real settings (auto-start, rig connection).
     /// </summary>
-    public static string DataDirectory { get; } =
-        Environment.GetEnvironmentVariable("SSTVSTUDIO_DATA_DIR") is { Length: > 0 } dir
-            ? dir
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SstvStudio");
+    public static string DataDirectory { get; } = ResolveDataDirectory(
+        Environment.GetEnvironmentVariable("SSTVSTUDIO_DATA_DIR"),
+        AppContext.BaseDirectory,
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
+
+    /// <summary>The portable ZIP ships this file next to the program; the installer doesn't.</summary>
+    public const string PortableMarker = "portable.txt";
+
+    /// <summary>
+    /// The environment variable wins; then a portable copy keeps its data in <c>data</c> beside the program, unless
+    /// that folder can't be written (e.g. unpacked into Program Files), when it falls back to %APPDATA% like an
+    /// installed copy.
+    /// </summary>
+    public static string ResolveDataDirectory(string? environmentDir, string appDir, string appDataDir)
+    {
+        if (environmentDir is { Length: > 0 }) return environmentDir;
+
+        if (File.Exists(Path.Combine(appDir, PortableMarker)))
+        {
+            var portable = Path.Combine(appDir, "data");
+            try
+            {
+                Directory.CreateDirectory(portable);
+                var probe = Path.Combine(portable, ".write-test");
+                File.WriteAllText(probe, "");
+                File.Delete(probe);
+                return portable;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // read-only location: behave like an installed copy
+            }
+        }
+
+        return Path.Combine(appDataDir, "SstvStudio");
+    }
 
     private static string FilePath => Path.Combine(DataDirectory, "settings.json");
 

@@ -449,6 +449,23 @@ public class UiTests
         window.Close();
     }, CancellationToken.None);
 
+    // ---------------------------------------------------------------- portable copy
+
+    [Fact]
+    public void PortableCopyKeepsItsDataBesideTheProgram()
+    {
+        var app = TempFolder("portable-app");
+        var appData = TempFolder("portable-appdata");
+
+        Assert.Equal(Path.Combine(appData, "SstvStudio"), AppSettings.ResolveDataDirectory(null, app, appData));
+
+        File.WriteAllText(Path.Combine(app, AppSettings.PortableMarker), "");
+        Assert.Equal(Path.Combine(app, "data"), AppSettings.ResolveDataDirectory("", app, appData));
+        Assert.Empty(Directory.GetFiles(Path.Combine(app, "data"))); // the write probe is cleaned up
+
+        Assert.Equal(@"D:\elsewhere", AppSettings.ResolveDataDirectory(@"D:\elsewhere", app, appData));
+    }
+
     // ---------------------------------------------------------------- error log
     // Here because ErrorLog writes to the data folder, which must be the temp DataDir.
 

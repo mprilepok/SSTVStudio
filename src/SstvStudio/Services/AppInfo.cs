@@ -25,7 +25,11 @@ public static class AppInfo
         (App.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
          ?? App.GetName().Version?.ToString() ?? "?").Split('+')[0];
 
-    public static DateTime BuildDate => File.GetLastWriteTime(App.Location is { Length: > 0 } path ? path : AppContext.BaseDirectory);
+    // Assembly.Location is empty in the single-file release build, where the exe itself is the program.
+    public static DateTime BuildDate => File.GetLastWriteTime(
+        Path.Combine(AppContext.BaseDirectory, App.GetName().Name + ".dll") is var dll && File.Exists(dll)
+            ? dll
+            : Environment.ProcessPath ?? AppContext.BaseDirectory);
 
     public static string Runtime => RuntimeInformation.FrameworkDescription;
     public static string OperatingSystem => $"{RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})";

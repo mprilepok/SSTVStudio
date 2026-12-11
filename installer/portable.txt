@@ -1,0 +1,12 @@
+SSTV Studio - portable copy
+
+Because this file is here, SSTV Studio keeps its settings, QSO log (log.adi) and
+error log in the "data" folder next to SstvStudio.exe instead of in
+%APPDATA%\SstvStudio. Copy the whole folder to a USB stick or another PC and your
+setup goes with it.
+
+To update: replace everything except the "data" folder with the new version.
+
+Delete this file to make the program use %APPDATA%\SstvStudio like the installed
+version does. If the folder can't be written to (for example, it was unpacked into
+Program Files), the program uses %APPDATA%\SstvStudio anyway.

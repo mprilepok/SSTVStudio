@@ -7,7 +7,18 @@ dotnet build SstvStudio.slnx
 dotnet run --project src/SstvStudio
 dotnet test tests/SstvStudio.Tests
 dotnet test tests/SstvStudio.Tests --filter "FullyQualifiedName~EncoderTests.ImageDuration_MatchesSpecification"
+powershell -ExecutionPolicy Bypass -File installer\package.ps1 [-SkipTests]   # release packages → artifacts\
 ```
+
+## Distribution
+
+Two packages built from the same self-contained single-file win-x64 publish (`installer/package.ps1`):
+- a portable ZIP, which contains `portable.txt`. `AppSettings.ResolveDataDirectory` then uses `data` beside the exe,
+  falling back to %APPDATA% when that folder can't be written. `SSTVSTUDIO_DATA_DIR` always wins.
+- an Inno Setup 6 installer (`installer/SstvStudio.iss`): per-user by default, deletes any `portable.txt`, and never
+  touches the data folder. **Never change its `AppId`.**
+
+In the single-file build `Assembly.Location` is empty; use `AppContext.BaseDirectory` or `Environment.ProcessPath`.
 
 ## Architecture
 

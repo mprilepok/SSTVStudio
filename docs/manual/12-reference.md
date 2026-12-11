@@ -17,7 +17,7 @@ These are popular calling frequencies; check your national band plan.
 
 | File | Location |
 |---|---|
-| Settings (including overlay profiles) | `settings.json` in the data folder (default `%APPDATA%\SstvStudio`) |
+| Settings (including overlay profiles) | `settings.json` in the data folder: `%APPDATA%\SstvStudio` when installed, `data` beside `SstvStudio.exe` for the portable ZIP |
 | Local QSO log (ADIF) | `log.adi` in the data folder |
 | Earlier logs (after **Start new log**) | `log_<date>_<time>Z.adi` in the data folder |
 | Settings before the last import | `settings-before-import.json` in the data folder |
@@ -43,7 +43,7 @@ These are for special set-ups. Normal use doesn't need them. Set them before sta
 
 | Variable | Effect |
 |---|---|
-| `SSTVSTUDIO_DATA_DIR` | Use this folder instead of `%APPDATA%\SstvStudio` for settings and `log.adi`. Useful for a portable install, or to run a second copy with separate settings. |
+| `SSTVSTUDIO_DATA_DIR` | Use this folder for settings and `log.adi` instead of the usual data folder. Useful to run a second copy with separate settings. |
 | `SSTVSTUDIO_SIMULATED_INPUT` | Path to a WAV file (same sample rate as Settings). **Start listening** then plays that file in real time, looped, instead of opening the sound card. Useful for demonstrations or trying the receiver without a radio. |
 
 Example (PowerShell):

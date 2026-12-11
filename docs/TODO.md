@@ -137,12 +137,17 @@ They were run directly over rigctld with the operator present, not through the a
 
 ### Packaging and distribution
 
-- [ ] **Release build**: `dotnet publish src/SstvStudio -c Release -r win-x64 --self-contained -p:PublishSingleFile=true`.
-  Check that it starts on a clean Windows machine without the .NET SDK, and that the NAudio and SkiaSharp native
-  parts load.
-- [ ] **Installer or portable ZIP.** 🧑 Choose one: a portable ZIP (simplest; `SSTVSTUDIO_DATA_DIR` already supports a
-  portable data folder), an installer (Inno Setup / MSIX), or Velopack (installer plus auto-update; see P1).
-  *Done when:* the package installs and uninstalls cleanly, and uninstalling leaves user data in place.
+- [x] **Release build and packages** (decided: both an installer and a portable ZIP). `installer\package.ps1` runs the
+  tests, publishes a self-contained single-file win-x64 build (native Skia/HarfBuzz/ANGLE DLLs beside the exe), and
+  writes `artifacts\SstvStudio-<ver>-win-x64-portable.zip` and, with Inno Setup 6, `...-setup.exe`
+  (`installer\SstvStudio.iss`: per-user by default, no admin rights). The ZIP holds `portable.txt`, which keeps the
+  data in `data` beside the exe (falling back to %APPDATA% if that folder is read-only). The portable ZIP was
+  checked on the dev PC: it starts and creates `data`.
+- [ ] ⚠️ **Installer built and tried**: install Inno Setup (`winget install JRSoftware.InnoSetup`), build it, then
+  install, upgrade over an older version, and uninstall. *Done when:* uninstalling leaves `%APPDATA%\SstvStudio`
+  in place.
+- [ ] ⚠️ **Clean-machine check**: both packages start on a Windows PC (or Windows Sandbox) without the .NET SDK, and
+  sound in/out works.
 - [ ] **Code signing.** 🧑 Unsigned executables trigger Windows SmartScreen warnings. Choose between a code-signing
   certificate (costs money) and documenting the warning in the README.
 - [ ] **Versioning**: take the version from the git tag (e.g. `v1.0.0`) so the About window, file properties and

@@ -59,9 +59,10 @@ A modern slow-scan TV **transmitter and receiver** for Windows. Built with .NET 
 # 1. Start rigctld for your rig (example: IC-7300 on COM5)
 rigctld -m 3073 -r COM5 -s 115200
 
-# 2. Run the app
+# 2. Run the app: the installer or the portable ZIP from a release, or from source:
 dotnet run --project src/SstvStudio
 ```
+Release packages: `installer\package.ps1` builds both into `artifacts\` (see [1. What you need](docs/manual/01-what-you-need.md#installing)).
 In **Settings**:
 1. Enter your callsign and locator.
 2. Choose the rig's USB audio codec as the output device.
